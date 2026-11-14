@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estúdio — Rádio Filipe</title>
+  <meta name="description" content="Estúdio da Rádio Filipe: emite do microfone ou de uma playlist de músicas.">
+  <link rel="stylesheet" href="css/radio.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23ff2d75'/%3E%3Cg stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 10v4M10 6v12M14 8v8M18 11v2'/%3E%3C/g%3E%3C/svg%3E">
+  <script src="js/comum.js" defer></script>
+  <script src="js/emissor.js" defer></script>
+</head>
+<body>
+  <div class="pagina">
+    <header class="topo">
+      <a class="marca" href="radiofilipe.html">
+        <span class="marca-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+            <path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 9v6"/>
+          </svg>
+        </span>
+        <span class="marca-texto">
+          <strong>Rádio Filipe</strong>
+          <small>estúdio · emissor</small>
+        </span>
+      </a>
+      <nav class="navegacao">
+        <a class="botao pequeno" href="radiofilipe.html">Início</a>
+        <a class="botao pequeno ciano" href="recetor.html">Ouvir</a>
+      </nav>
+    </header>
+
+    <main class="grade">
+      <div class="coluna">
+        <section class="cartao">
+          <h2>Configuração</h2>
+          <p class="nota">Só pode existir um emissor por sala. Mudar de fonte de áudio exige sair e voltar a entrar.</p>
+
+          <label class="campo">
+            <span>Nome da sala</span>
+            <input id="input-sala" type="text" value="radiofilipe" maxlength="40" autocomplete="off">
+          </label>
+
+          <label class="campo">
+            <span>Nome do locutor</span>
+            <input id="input-nome" type="text" value="Filipe" maxlength="32" autocomplete="off">
+          </label>
+
+          <div class="escolha-fonte">
+            <label><input type="radio" name="fonte" value="microfone" checked><span>Microfone</span></label>
+            <label><input type="radio" name="fonte" value="playlist"><span>Playlist de música</span></label>
+          </div>
+
+          <div id="painel-microfone">
+            <p class="nota">
+              O browser vai pedir permissão para usar o microfone. Fala a cerca de um palmo do
+              micro e evita altifalantes abertos (eco).
+            </p>
+          </div>
+
+          <div id="painel-playlist" class="oculto">
+            <label class="botao pequeno" id="botao-escolher" for="ficheiros">Escolher músicas</label>
+            <input id="ficheiros" type="file" accept="audio/*" multiple hidden>
+
+            <p class="nota">Faixa atual: <strong id="faixa-atual">Sem faixa</strong></p>
+            <ul class="lista" id="lista-faixas">
+              <li class="vazio">Nenhum ficheiro carregado.</li>
+            </ul>
+
+            <div class="grupo-botoes seccao">
+              <button class="botao pequeno" id="botao-anterior" type="button">◀ Anterior</button>
+              <button class="botao pequeno" id="botao-seguinte" type="button">Seguinte ▶</button>
+            </div>
+
+            <div class="slider">
+              <span aria-hidden="true">🔊</span>
+              <input id="volume" type="range" min="0" max="100" value="80" aria-label="Volume da música">
+            </div>
+          </div>
+        </section>
+
+        <section class="cartao">
+          <h2>Partilhar</h2>
+          <p class="nota">Envia este endereço a quem quiser ouvir esta sala:</p>
+          <a class="link-ligacao" id="ligacao-rapida" href="recetor.html">recetor.html</a>
+        </section>
+      </div>
+
+      <div class="coluna">
+        <section class="cartao">
+          <h2>Emissão</h2>
+          <div class="estado-principal" id="estado">OFFLINE</div>
+          <div class="estado-detalhe" id="estado-detalhe">Pronto para entrar no ar</div>
+
+          <div class="vu" id="vu" aria-hidden="true"></div>
+
+          <div class="medidores">
+            <div class="medidor"><strong id="tempo-no-ar">0:00</strong><span>no ar</span></div>
+            <div class="medidor"><strong id="contador-ouvintes">0</strong><span>ouvintes</span></div>
+          </div>
+
+          <div class="grupo-botoes seccao">
+            <button class="botao principal" id="botao-entrar" type="button">Entrar no ar</button>
+            <button class="botao perigo" id="botao-sair" type="button" disabled>Sair do ar</button>
+          </div>
+
+          <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="cartao">
+          <h2>Ouvintes ligados</h2>
+          <ul class="lista" id="lista-ouvintes">
+            <li class="vazio">Entra no ar para receber ouvintes.</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+
+    <footer class="rodape">
+      <span>Estúdio · o áudio vai direto do teu browser para cada ouvinte (WebRTC).</span>
+      <span>Microfone requer <code>localhost</code> ou <code>https</code>.</span>
+    </footer>
+
+    <audio id="audio-musica" class="caixa-audio" preload="auto"></audio>
+  </div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "radiofilipe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rádio Filipe — estação de rádio em direto no browser: estúdio (emissor), ouvintes (recetor) e relay de sinalização WebSocket, sem dependências.",
+  "main": "servidor.js",
+  "scripts": {
+    "start": "node servidor.js",
+    "dev": "node --watch servidor.js",
+    "test": "node testes/relay.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

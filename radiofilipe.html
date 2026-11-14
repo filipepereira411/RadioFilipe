@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rádio Filipe — estação de rádio em direto</title>
+  <meta name="description" content="Rádio Filipe: emite do estúdio e ouve em direto no browser, sem instalar nada.">
+  <link rel="stylesheet" href="css/radio.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23ff2d75'/%3E%3Cg stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 10v4M10 6v12M14 8v8M18 11v2'/%3E%3C/g%3E%3C/svg%3E">
+  <script src="js/comum.js" defer></script>
+  <script src="js/radiofilipe.js" defer></script>
+</head>
+<body>
+  <div class="pagina">
+    <header class="topo">
+      <a class="marca" href="radiofilipe.html">
+        <span class="marca-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+            <path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 9v6"/>
+          </svg>
+        </span>
+        <span class="marca-texto">
+          <strong>Rádio Filipe</strong>
+          <small>estação de rádio na web</small>
+        </span>
+      </a>
+      <nav class="navegacao">
+        <a class="botao pequeno" href="radiofilipe.html">Início</a>
+        <a class="botao pequeno" href="emissor.html">Estúdio</a>
+        <a class="botao pequeno ciano" href="recetor.html">Ouvir</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="capa">
+        <span class="selo" id="selo-sala">OFFLINE</span>
+        <h1>Rádio Filipe</h1>
+        <p>
+          Uma estação de rádio feita em casa: o emissor fala ou põe música e os ouvintes
+          escutam em direto no browser. Sem contas, sem instalações.
+        </p>
+        <div class="onda" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="grupo-botoes">
+          <a class="botao principal" href="emissor.html">Entrar no estúdio</a>
+          <a class="botao ciano" href="recetor.html">Ouvir a rádio</a>
+        </div>
+      </section>
+
+      <section class="grade seccao">
+        <article class="cartao">
+          <h2>Estado da emissão</h2>
+          <div class="estado-principal" id="estado-sala">A verificar…</div>
+          <p class="nota">Este painel atualiza sozinho a cada 5 segundos.</p>
+          <div class="medidores">
+            <div class="medidor"><strong id="contador-ouvintes">0</strong><span>ouvintes agora</span></div>
+            <div class="medidor"><strong id="atualizado">—</strong><span>verificado às</span></div>
+          </div>
+        </article>
+
+        <article class="cartao">
+          <h2>Salas ativas</h2>
+          <p class="nota">Cada sala é uma frequência. A sala <code>radiofilipe</code> é a principal.</p>
+          <ul class="lista lista-salas" id="lista-salas">
+            <li class="vazio">A verificar…</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="cartao seccao">
+        <h2>Como funciona</h2>
+        <div class="passos">
+          <div class="passo">
+            <b>1</b>
+            <h3>Emissor</h3>
+            <p>No <a href="emissor.html">estúdio</a>, escolhe microfone ou uma playlist de músicas e clica em “Entrar no ar”.</p>
+          </div>
+          <div class="passo">
+            <b>2</b>
+            <h3>Partilha</h3>
+            <p>Envia o endereço do <a href="recetor.html">recetor</a> (com a sala certa) a quem quiser ouvir.</p>
+          </div>
+          <div class="passo">
+            <b>3</b>
+            <h3>Ouvintes</h3>
+            <p>Entram na sala e carregam em “Ouvir agora”. O áudio viaja em tempo real por WebRTC.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="rodape">
+      <span>Rádio Filipe · emissão ponto a ponto (WebRTC) com relay de sinalização em Node, sem dependências.</span>
+      <span>Microfone só funciona em <code>http://localhost</code> ou <code>https://</code>.</span>
+    </footer>
+  </div>
+</body>
+</html>
