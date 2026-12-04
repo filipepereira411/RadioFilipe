@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ponte — Rádio Filipe</title>
+  <meta name="description" content="Ponte da Rádio Filipe: liga o estúdio do servidor aos ouvintes do ficheiro único, e o contrário.">
+  <meta name="theme-color" content="#e20a17">
+  <link rel="stylesheet" href="css/radio.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23e20a17'/%3E%3Cg stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 10v4M10 6v12M14 8v8M18 11v2'/%3E%3C/g%3E%3C/svg%3E">
+  <script src="js/comum.js" defer></script>
+  <script src="js/ponte.js" defer></script>
+</head>
+<body>
+  <div class="barra-topo">
+    <div class="barra-topo-interior">
+      <span class="barra-topo-nota"><span class="ponto-vivo" aria-hidden="true"></span> Rádio Filipe · ponte</span>
+      <span class="barra-topo-links">
+        <a href="emissor.html">Estúdio</a>
+        <a href="recetor.html">Ouvir em direto</a>
+        <a href="radio-sem-servidor.html">Sem servidor</a>
+      </span>
+    </div>
+  </div>
+
+  <header class="cabecalho">
+    <div class="cabecalho-interior">
+      <a class="marca" href="radiofilipe.html" aria-label="Rádio Filipe — início">
+        <span class="marca-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+            <path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 9v6"/>
+          </svg>
+        </span>
+        <span class="marca-texto">
+          <strong>Rádio Filipe</strong>
+          <small>A rádio que é tua</small>
+        </span>
+      </a>
+
+      <nav class="navegacao" aria-label="Navegação principal">
+        <a href="radiofilipe.html">Início</a>
+        <a href="recetor.html">Ouvir</a>
+        <a href="emissor.html">Estúdio</a>
+        <a href="ponte.html" aria-current="page">Ponte</a>
+        <a href="radiofilipe.html#como-funciona">Como funciona</a>
+      </nav>
+
+      <a class="botao principal botao-ouvir" href="recetor.html">
+        <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>
+        Ouvir em direto
+      </a>
+    </div>
+  </header>
+
+  <main class="pagina">
+    <div class="faixa-pagina">
+      <p class="migalhas"><a href="radiofilipe.html">Início</a> / Ponte</p>
+      <h1>Ponte</h1>
+      <p>
+        Liga o estúdio com servidor aos ouvintes do <a href="radio-sem-servidor.html">ficheiro único</a>
+        — ou o contrário. O som passa por este separador: <strong>não o feches</strong> enquanto a
+        ponte estiver a emitir.
+      </p>
+    </div>
+
+    <div class="grade">
+      <div class="coluna">
+        <section class="cartao">
+          <h2>Quem está onde</h2>
+          <p class="nota">
+            Os dois lados só sabem falar «estúdio oferece, ouvinte responde». A ponte fica no meio:
+            recebe o áudio de um lado e volta a oferecê-lo do outro.
+          </p>
+
+          <div class="escolha-fonte">
+            <label>
+              <input type="radio" name="modo" value="a" checked>
+              <span>Estúdio no servidor → ouvintes no ficheiro</span>
+            </label>
+            <label>
+              <input type="radio" name="modo" value="b">
+              <span>Estúdio no ficheiro → ouvintes no servidor</span>
+            </label>
+          </div>
+
+          <label class="campo">
+            <span>Sala no servidor</span>
+            <input id="input-sala" type="text" value="radiofilipe" maxlength="40" autocomplete="off">
+          </label>
+          <p class="nota" id="nota-sala">
+            No modo A é a sala do estúdio. No modo B a ponte passa a ser o emissor desta sala,
+            por isso usa uma sala livre (ex.: <code>ponte</code>).
+          </p>
+
+          <div class="grupo-botoes">
+            <button class="botao principal" id="botao-ligar" type="button">Ligar ao servidor</button>
+            <button class="botao perigo" id="botao-desligar" type="button" disabled>Desligar</button>
+          </div>
+
+          <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="cartao">
+          <h2>Estado</h2>
+          <div class="ponte-estado">
+            <span>Servidor: <b id="estado-servidor">desligado</b></span>
+            <span>Áudio do estúdio: <b id="estado-audio">sem áudio</b></span>
+            <span>Ouvintes no servidor: <b id="estado-ouvintes">0</b></span>
+          </div>
+          <p class="nota" id="estado-detalhe">Escolhe o modo e liga ao servidor.</p>
+        </section>
+      </div>
+
+      <div class="coluna">
+        <section class="cartao" id="painel-a">
+          <h2>Modo A · estúdio no servidor</h2>
+          <ol class="ponte-passos">
+            <li id="passo-a1"><strong>Liga ao servidor</strong> como ouvinte da sala do estúdio.</li>
+            <li id="passo-a2"><strong>Gera o convite</strong> e cola-o no ouvinte do ficheiro único.</li>
+            <li id="passo-a3"><strong>Cola a resposta</strong> que ele devolver para o som começar.</li>
+          </ol>
+
+          <button class="botao ciano" id="botao-convite" type="button" disabled>Gerar convite para o ficheiro único</button>
+
+          <label class="campo">
+            <span>Convite para o ouvinte (RF1-OFERTA-…)</span>
+            <textarea id="convite-gerado" readonly placeholder="Aparece aqui quando houver áudio do estúdio."></textarea>
+          </label>
+          <button class="botao pequeno" id="copiar-convite" type="button" disabled>Copiar convite</button>
+
+          <label class="campo">
+            <span>Resposta do ouvinte (RF1-RESPOSTA-…)</span>
+            <textarea id="resposta-recebida" placeholder="Cola aqui o código que o ouvinte devolveu."></textarea>
+          </label>
+          <button class="botao principal" id="botao-ligar-ficheiro" type="button" disabled>Ligar este ouvinte</button>
+        </section>
+
+        <section class="cartao" id="painel-b" hidden>
+          <h2>Modo B · estúdio no ficheiro único</h2>
+          <ol class="ponte-passos">
+            <li id="passo-b1"><strong>Liga ao servidor</strong> como emissor: és a estação desta sala.</li>
+            <li id="passo-b2"><strong>Cola o convite</strong> criado no estúdio do ficheiro único.</li>
+            <li id="passo-b3"><strong>Devolve a resposta</strong> ao estúdio para ele ligar a ponte.</li>
+          </ol>
+
+          <label class="campo">
+            <span>Convite do estúdio (RF1-OFERTA-…)</span>
+            <textarea id="convite-estudio" placeholder="Cola aqui o convite criado no ficheiro único."></textarea>
+          </label>
+          <button class="botao ciano" id="botao-aceder" type="button">Aceitar o convite</button>
+
+          <label class="campo">
+            <span>Resposta para o estúdio (RF1-RESPOSTA-…)</span>
+            <textarea id="resposta-estudio" readonly placeholder="Aparece aqui depois de aceitares o convite."></textarea>
+          </label>
+          <button class="botao pequeno" id="copiar-resposta" type="button" disabled>Copiar resposta</button>
+          <p class="nota">No estúdio do ficheiro único, cola esta resposta e clica em «Ligar este ouvinte».</p>
+        </section>
+
+        <section class="cartao" id="cartao-ouvintes" hidden>
+          <h2>Ouvintes no servidor</h2>
+          <ul class="lista" id="lista-ouvintes">
+            <li class="vazio">Sem ouvintes ligados.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="rodape">
+    <div class="rodape-interior">
+      <div class="rodape-marca">
+        <a class="marca" href="radiofilipe.html">
+          <span class="marca-icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+              <path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 9v6"/>
+            </svg>
+          </span>
+          <span class="marca-texto">
+            <strong>Rádio Filipe</strong>
+            <small>A rádio que é tua</small>
+          </span>
+        </a>
+        <p>A ponte reencaminha o áudio entre duas ligações WebRTC. O servidor continua a só trocar sinalização.</p>
+        <span class="rodape-selo">● Ponte ponto a ponto · WebRTC</span>
+      </div>
+
+      <div>
+        <h3>Estação</h3>
+        <ul>
+          <li><a href="radiofilipe.html">Início</a></li>
+          <li><a href="recetor.html">Ouvir em direto</a></li>
+          <li><a href="emissor.html">Estúdio</a></li>
+          <li><a href="ponte.html">Ponte</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Ajuda</h3>
+        <ul>
+          <li><a href="radio-sem-servidor.html">Versão sem servidor</a></li>
+          <li><a href="radiofilipe.html#como-funciona">Como funciona</a></li>
+          <li><a href="radiofilipe.html#programacao">Programação</a></li>
+          <li><a href="radiofilipe.html#salas">Salas e frequências</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="rodape-base">
+      <span>© 2026 Rádio Filipe · HTML, CSS, JavaScript e Node, sem dependências.</span>
+      <span>Mantém este separador aberto enquanto a ponte emitir.</span>
+    </div>
+  </footer>
+
+  <audio id="monitor" muted autoplay class="caixa-audio"></audio>
+</body>
+</html>

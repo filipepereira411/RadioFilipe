@@ -106,10 +106,16 @@ async function main() {
   verificar(capa.status === 200, 'GET / devolve 200');
   verificar(html.includes('Rádio Filipe'), 'a capa menciona "Rádio Filipe"');
 
-  for (const pagina of ['/emissor.html', '/recetor.html', '/css/radio.css', '/js/comum.js', '/js/emissor.js', '/js/recetor.js', '/js/radiofilipe.js']) {
+  for (const pagina of ['/emissor.html', '/recetor.html', '/ponte.html', '/css/radio.css', '/js/comum.js', '/js/emissor.js', '/js/recetor.js', '/js/radiofilipe.js', '/js/ponte.js']) {
     const resposta = await fetch(BASE + pagina);
     verificar(resposta.status === 200, 'GET ' + pagina + ' devolve 200');
   }
+
+  const ponte = await (await fetch(BASE + '/ponte.html')).text();
+  verificar(/ponte\.js/.test(ponte), 'a ponte carrega js/ponte.js');
+
+  const semServidor = await fetch(BASE + '/radio-sem-servidor.html');
+  verificar(semServidor.status === 200, 'GET /radio-sem-servidor.html serve o ficheiro único');
 
   const escondido = await fetch(BASE + '/%2e%2e/servidor.js');
   verificar(escondido.status === 403 || escondido.status === 404, 'não expõe servidor.js por travessia');
@@ -161,6 +167,20 @@ async function main() {
   await atraso(300);
   const estadoFinal = await (await fetch(BASE + '/api/estado')).json();
   verificar(!estadoFinal.salas.some((s) => s.nome === SALA), 'sala vazia desaparece do estado');
+
+  console.log('porta ocupada');
+  const segunda = spawn(process.execPath, [path.join(__dirname, '..', 'servidor.js')], {
+    env: { ...process.env, PORT: String(PORTA) },
+    stdio: ['ignore', 'ignore', 'pipe'],
+  });
+  filhos.push(segunda);
+  let textoErro = '';
+  segunda.stderr.on('data', (dados) => {
+    textoErro += dados.toString();
+  });
+  const codigoSegunda = await new Promise((resolver) => segunda.on('exit', resolver));
+  verificar(codigoSegunda === 1, 'segunda instância na mesma porta sai com código 1');
+  verificar(/já está ocupada/.test(textoErro), 'segunda instância diz que a porta está ocupada');
 
   verificar(errosServidor.length === 0, 'servidor sem erros no stderr');
 

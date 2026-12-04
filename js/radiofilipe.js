@@ -1,6 +1,6 @@
 'use strict';
 
-// Página inicial: estado ao vivo da estação.
+// Página inicial: estado ao vivo da estação, cartão "no ar" e grelha do dia.
 (() => {
   const { el } = Radio;
 
@@ -9,6 +9,10 @@
   const lista = el('lista-salas');
   const atualizado = el('atualizado');
   const seloSala = el('selo-sala');
+  const vivoEtiqueta = el('vivo-etiqueta');
+  const vivoTitulo = el('vivo-titulo');
+  const vivoDescricao = el('vivo-descricao');
+  const barraEstado = el('barra-estado');
 
   const SALA_PRINCIPAL = 'radiofilipe';
 
@@ -17,6 +21,13 @@
     if (seloSala) {
       seloSala.textContent = noAr ? 'NO AR' : 'OFFLINE';
       seloSala.classList.toggle('ativo', noAr);
+    }
+    if (vivoEtiqueta) vivoEtiqueta.textContent = noAr ? 'No ar agora' : 'Em pausa';
+    if (vivoTitulo) vivoTitulo.textContent = noAr ? 'Rádio Filipe em direto' : 'A estação está fora do ar';
+    if (vivoDescricao) {
+      vivoDescricao.textContent = noAr
+        ? 'Há um emissor no ar. Abre o recetor para ouvires a emissão.'
+        : 'Abre o estúdio para começares a emitir.';
     }
   }
 
@@ -46,29 +57,47 @@
     }
   }
 
+  function pintarGreja() {
+    const agora = new Date();
+    const minutos = agora.getHours() * 60 + agora.getMinutes();
+    for (const programa of document.querySelectorAll('.programa[data-inicio]')) {
+      const inicio = Number(programa.dataset.inicio);
+      const fim = Number(programa.dataset.fim);
+      const dentro = fim > inicio ? minutos >= inicio && minutos < fim : minutos >= inicio || minutos < fim;
+      programa.classList.toggle('agora', dentro);
+    }
+  }
+
   async function atualizar() {
     try {
       const resposta = await fetch('/api/estado', { cache: 'no-store' });
       if (!resposta.ok) throw new Error('HTTP ' + resposta.status);
       const dados = await resposta.json();
       const principal = dados.salas.find((s) => s.nome === SALA_PRINCIPAL) || null;
+      const noAr = Boolean(principal && principal.noAr);
+      const ouvintes = principal ? principal.ouvintes : 0;
 
-      pintarSelo(Boolean(principal && principal.noAr));
-      if (estadoSala) {
-        estadoSala.textContent = principal && principal.noAr ? 'Transmissão em direto' : 'Estação fora do ar';
+      pintarSelo(noAr);
+      if (estadoSala) estadoSala.textContent = noAr ? 'Transmissão em direto' : 'Estação fora do ar';
+      if (contador) contador.textContent = String(ouvintes);
+      if (barraEstado) {
+        barraEstado.textContent = noAr
+          ? 'No ar · ' + ouvintes + (ouvintes === 1 ? ' ouvinte' : ' ouvintes')
+          : 'Fora do ar · abre o estúdio para emitir';
       }
-      if (contador) contador.textContent = String(principal ? principal.ouvintes : 0);
       pintarSalas(dados.salas);
-      if (atualizado) {
-        atualizado.textContent = new Date(dados.agora).toLocaleTimeString('pt-PT');
-      }
+      if (atualizado) atualizado.textContent = new Date(dados.agora).toLocaleTimeString('pt-PT');
     } catch {
       pintarSelo(false);
       if (estadoSala) estadoSala.textContent = 'Servidor desligado';
+      if (barraEstado) barraEstado.textContent = 'Servidor desligado · sem ligação à estação';
       if (atualizado) atualizado.textContent = '—';
+      pintarSalas([]);
     }
   }
 
+  pintarGreja();
   atualizar();
   setInterval(atualizar, 5000);
+  setInterval(pintarGreja, 60000);
 })();

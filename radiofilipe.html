@@ -1,767 +1,373 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rádio Filipe — versão sem servidor</title>
-<meta name="description" content="Rádio Filipe num único HTML: estúdio e ouvinte emparelham com dois códigos, sem servidor.">
-<style>
-  :root{
-    --fundo:#08080f; --fundo2:#101024; --cartao:rgba(255,255,255,.045); --borda:rgba(255,255,255,.1);
-    --texto:#f2f3f7; --fraco:#9aa0b4; --rosa:#ff2d75; --ciano:#22d3ee; --verde:#34d399; --ambar:#fbbf24;
-  }
-  *{box-sizing:border-box}
-  [hidden]{display:none!important}
-  html,body{margin:0;padding:0}
-  body{
-    min-height:100vh; font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif; color:var(--texto);
-    background:
-      radial-gradient(900px 500px at 12% -10%, rgba(255,45,117,.22), transparent 65%),
-      radial-gradient(800px 480px at 90% 0%, rgba(34,211,238,.16), transparent 60%),
-      linear-gradient(180deg,var(--fundo),var(--fundo2) 55%,var(--fundo));
-    background-attachment:fixed; line-height:1.55;
-  }
-  .pagina{width:min(1080px,100% - 32px); margin:0 auto; padding:24px 0 56px}
-  .topo{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:22px}
-  .marca{display:flex; align-items:center; gap:12px}
-  .marca-icone{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;
-    background:linear-gradient(135deg,var(--rosa),#b81d5b);box-shadow:0 8px 24px rgba(255,45,117,.35)}
-  .marca-icone svg{width:24px;height:24px}
-  .marca strong{display:block;font-size:1.02rem;letter-spacing:.16em;text-transform:uppercase}
-  .marca small{color:var(--fraco);font-size:.76rem;letter-spacing:.06em}
-  .abas{display:flex;gap:8px;background:rgba(255,255,255,.05);padding:5px;border-radius:999px;border:1px solid var(--borda)}
-  .aba{border:0;background:transparent;color:var(--fraco);font:inherit;font-weight:600;font-size:.9rem;
-    padding:9px 18px;border-radius:999px;cursor:pointer}
-  .aba[aria-selected="true"]{background:linear-gradient(135deg,var(--rosa),#d11a63);color:#fff}
-  .cartao{background:var(--cartao);border:1px solid var(--borda);border-radius:18px;padding:22px;
-    box-shadow:0 18px 50px rgba(0,0,0,.45);backdrop-filter:blur(10px);margin-bottom:18px}
-  .cartao h2{margin:0 0 6px;font-size:.95rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fraco);font-weight:600}
-  .nota{margin:0 0 14px;color:var(--fraco);font-size:.87rem}
-  .nota code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px;font-size:.82rem}
-  .botao{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:999px;
-    border:1px solid var(--borda);background:rgba(255,255,255,.06);color:var(--texto);font:inherit;font-weight:600;
-    font-size:.92rem;cursor:pointer;transition:transform .15s,background .2s,opacity .2s}
-  .botao:hover:not(:disabled){transform:translateY(-1px);background:rgba(255,255,255,.13)}
-  .botao:disabled{opacity:.45;cursor:not-allowed}
-  .botao.principal{background:linear-gradient(135deg,var(--rosa),#d11a63);border-color:transparent;box-shadow:0 10px 30px rgba(255,45,117,.32)}
-  .botao.ciano{background:linear-gradient(135deg,var(--ciano),#0ea5b7);border-color:transparent;color:#04141a}
-  .botao.pequeno{padding:7px 13px;font-size:.82rem}
-  .grupo{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
-  .campo{margin:0 0 14px}
-  .campo > span{display:block;font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:var(--fraco);margin-bottom:5px}
-  textarea{width:100%;min-height:88px;padding:11px 12px;border-radius:12px;border:1px solid var(--borda);
-    background:rgba(0,0,0,.35);color:var(--texto);font:13px/1.4 Consolas,"Courier New",monospace;resize:vertical;word-break:break-all}
-  textarea:focus{outline:2px solid rgba(255,45,117,.55);outline-offset:1px}
-  .escolha{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-  .escolha label{display:flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;border:1px solid var(--borda);
-    background:rgba(255,255,255,.04);cursor:pointer;font-size:.88rem}
-  .escolha input{accent-color:var(--rosa)}
-  .escolha input:checked + span{font-weight:600;color:#fff}
-  .estado{font-size:1.4rem;font-weight:800;letter-spacing:.06em;margin:6px 0 2px}
-  .detalhe{color:var(--fraco);font-size:.88rem;min-height:1.3em}
-  .vu{display:flex;align-items:flex-end;gap:4px;height:42px;margin:14px 0 4px}
-  .vu span{flex:1;height:100%;border-radius:4px;background:rgba(255,255,255,.08);transform:scaleY(.12);
-    transform-origin:bottom;transition:transform .08s linear,background .12s linear}
-  .vu span.ativa{transform:scaleY(1);background:linear-gradient(180deg,var(--ciano),var(--verde))}
-  .vu span:nth-last-child(-n+4).ativa{background:linear-gradient(180deg,var(--ambar),var(--rosa))}
-  .linhas{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
-  .linhas li{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;
-    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);font-size:.88rem}
-  .linhas li.vazio{color:var(--fraco);font-style:italic;background:transparent;border-style:dashed}
-  .linhas .ok{color:var(--verde)}
-  .linhas .espera{color:var(--ambar)}
-  .aviso{display:none;margin-top:12px;padding:11px 13px;border-radius:12px;font-size:.87rem;
-    border:1px solid rgba(255,45,117,.4);background:rgba(255,45,117,.12);color:#ffc7d8}
-  .aviso.visivel{display:block}
-  .aviso.info{border-color:rgba(34,211,238,.4);background:rgba(34,211,238,.12);color:#b9f0fb}
-  .onda{display:flex;justify-content:center;align-items:flex-end;gap:5px;height:52px;margin:10px 0}
-  .onda span{width:5px;height:12px;border-radius:3px;background:linear-gradient(180deg,var(--rosa),var(--ciano));
-    opacity:.3;animation:ondular 1.4s ease-in-out infinite paused}
-  .onda span:nth-child(2n){animation-duration:1.05s}.onda span:nth-child(3n){animation-duration:1.7s}
-  .onda span:nth-child(4n){animation-duration:.9s}
-  body.a-tocar .onda span{animation-play-state:running;opacity:1}
-  @keyframes ondular{0%,100%{height:10px}50%{height:46px}}
-  .slider{display:flex;align-items:center;gap:10px;margin-top:12px}
-  .slider input[type=range]{flex:1;accent-color:var(--rosa)}
-  .slider span{min-width:44px;text-align:right;color:var(--fraco);font-size:.84rem}
-  .leitor{text-align:center}
-  .leitor .tempo{font-variant-numeric:tabular-nums;letter-spacing:.1em;color:var(--fraco)}
-  .passos{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-top:8px}
-  .passo{padding:14px;border-radius:14px;border:1px solid var(--borda);background:rgba(255,255,255,.03)}
-  .passo b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;
-    background:rgba(255,45,117,.18);color:#ffb4cd;font-size:.8rem;margin-bottom:6px}
-  .passo h3{margin:0 0 3px;font-size:.92rem}
-  .passo p{margin:0;font-size:.82rem;color:var(--fraco)}
-  .rodape{margin-top:28px;padding-top:16px;border-top:1px solid var(--borda);color:var(--fraco);font-size:.8rem;
-    display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-  audio{display:none}
-  @media(max-width:560px){.pagina{width:calc(100% - 20px)}.cartao{padding:17px}.estado{font-size:1.2rem}}
-  @media (prefers-reduced-motion:reduce){.onda span{animation:none}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rádio Filipe — a rádio que é tua</title>
+  <meta name="description" content="Rádio Filipe: música e conversa em direto do estúdio para o teu browser. Sem contas, sem instalações.">
+  <meta name="theme-color" content="#e20a17">
+  <link rel="stylesheet" href="css/radio.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23e20a17'/%3E%3Cg stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 10v4M10 6v12M14 8v8M18 11v2'/%3E%3C/g%3E%3C/svg%3E">
+  <script src="js/comum.js" defer></script>
+  <script src="js/radiofilipe.js" defer></script>
 </head>
-<body>
-<div class="pagina">
-  <header class="topo">
-    <div class="marca">
-      <span class="marca-icone" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
-          <path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 9v6"/>
-        </svg>
-      </span>
-      <span>
-        <strong>Rádio Filipe</strong>
-        <small>um só ficheiro · sem servidor</small>
+<body class="tem-barra">
+  <div class="barra-topo">
+    <div class="barra-topo-interior">
+      <span class="barra-topo-nota"><span class="ponto-vivo" aria-hidden="true"></span> Rádio Filipe · a rádio que é tua</span>
+      <span class="barra-topo-links">
+        <a href="emissor.html">Estúdio</a>
+        <a href="ponte.html">Ponte</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="radio-sem-servidor.html">Sem servidor</a>
       </span>
     </div>
-    <div class="abas" role="tablist" aria-label="Escolher papel">
-      <button class="aba" id="aba-emissor" role="tab" aria-selected="true" aria-controls="painel-emissor" type="button">Estúdio</button>
-      <button class="aba" id="aba-ouvinte" role="tab" aria-selected="false" aria-controls="painel-ouvinte" type="button">Ouvinte</button>
+  </div>
+
+  <header class="cabecalho">
+    <div class="cabecalho-interior">
+      <a class="marca" href="radiofilipe.html" aria-label="Rádio Filipe — início">
+        <span class="marca-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+            <path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 9v6"/>
+          </svg>
+        </span>
+        <span class="marca-texto">
+          <strong>Rádio Filipe</strong>
+          <small>A rádio que é tua</small>
+        </span>
+      </a>
+
+      <nav class="navegacao" aria-label="Navegação principal">
+        <a href="radiofilipe.html" aria-current="page">Início</a>
+        <a href="recetor.html">Ouvir</a>
+        <a href="emissor.html">Estúdio</a>
+        <a href="ponte.html">Ponte</a>
+        <a href="#programacao">Programação</a>
+        <a href="#como-funciona">Como funciona</a>
+      </nav>
+
+      <a class="botao principal botao-ouvir" href="recetor.html">
+        <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>
+        Ouvir em direto
+      </a>
     </div>
   </header>
 
-  <main>
-    <!-- ============================================================ ESTÚDIO -->
-    <section id="painel-emissor" role="tabpanel" aria-labelledby="aba-emissor">
-      <article class="cartao">
-        <h2>1 · Preparar o áudio</h2>
-        <p class="nota">Escolhe a fonte e clica em <strong>Preparar áudio</strong> (o browser pede permissão ao microfone).</p>
-
-        <div class="escolha">
-          <label><input type="radio" name="fonte" value="microfone" checked><span>Microfone</span></label>
-          <label><input type="radio" name="fonte" value="ficheiros"><span>Ficheiros de música</span></label>
+  <main class="pagina">
+    <section class="heroi">
+      <div class="heroi-texto">
+        <div class="heroi-etiquetas">
+          <span class="selo" id="selo-sala">OFFLINE</span>
+          <span class="etiqueta">Feita em casa, para ti</span>
         </div>
 
-        <div id="painel-ficheiros" hidden>
-          <label class="botao pequeno" for="ficheiros" style="margin-bottom:10px">Escolher músicas</label>
-          <input id="ficheiros" type="file" accept="audio/*" multiple hidden>
-          <p class="nota">Faixa: <strong id="faixa-atual">—</strong></p>
-          <div class="grupo" style="margin-bottom:10px">
-            <button class="botao pequeno" id="anterior" type="button">◀ Anterior</button>
-            <button class="botao pequeno" id="seguinte" type="button">Seguinte ▶</button>
+        <h1><span class="so-leitor">Rádio Filipe — </span>A rádio<br>que é <em>tua</em>.</h1>
+
+        <p class="heroi-sub">
+          Música, conversa e boa companhia, emitidas do estúdio da Rádio Filipe diretamente
+          para o teu browser. Sem contas, sem instalações — só o som.
+        </p>
+
+        <div class="grupo-botoes">
+          <a class="botao principal grande" href="recetor.html">Ouvir agora</a>
+          <a class="botao contorno grande" href="emissor.html">Abrir o estúdio</a>
+        </div>
+
+        <dl class="heroi-dados">
+          <div>
+            <dt>Estado</dt>
+            <dd id="estado-sala">A verificar…</dd>
           </div>
-          <div class="slider"><span aria-hidden="true">🔊</span><input id="volume-musica" type="range" min="0" max="100" value="80" aria-label="Volume da música"></div>
+          <div>
+            <dt>Ouvintes agora</dt>
+            <dd id="contador-ouvintes">0</dd>
+          </div>
+          <div>
+            <dt>Última verificação</dt>
+            <dd id="atualizado">—</dd>
+          </div>
+        </dl>
+      </div>
+
+      <aside class="cartao-vivo" aria-label="Emissão em direto">
+        <div class="capa-vivo" aria-hidden="true">
+          <span class="capa-monograma">RF<span>.</span></span>
+          <span class="capa-selo"><span class="ponto-vivo"></span> Live</span>
         </div>
 
-        <div class="grupo">
-          <button class="botao principal" id="preparar" type="button">Preparar áudio</button>
-          <button class="botao" id="parar-audio" type="button" disabled>Parar áudio</button>
-        </div>
+        <div class="vivo-corpo">
+          <span class="etiqueta" id="vivo-etiqueta">A verificar…</span>
+          <h2 id="vivo-titulo">Rádio Filipe</h2>
+          <p id="vivo-descricao">A ligar ao servidor da estação…</p>
 
-        <div class="vu" id="vu" aria-hidden="true"></div>
-        <div class="estado" id="estado-audio">SEM ÁUDIO</div>
-        <div class="detalhe" id="detalhe-audio">Nada está a ser captado.</div>
-        <div class="aviso" id="aviso-emissor" role="status" aria-live="polite"></div>
-      </article>
-
-      <article class="cartao">
-        <h2>2 · Convidar um ouvinte</h2>
-        <p class="nota">Cada ouvinte precisa do seu convite. Copia o código e envia-o (WhatsApp, email, chat…).</p>
-
-        <div class="grupo" style="margin-bottom:12px">
-          <button class="botao ciano" id="criar-convite" type="button" disabled>Criar convite</button>
-          <button class="botao pequeno" id="copiar-convite" type="button" disabled>Copiar</button>
-        </div>
-
-        <label class="campo">
-          <span>Convite (envia isto ao ouvinte)</span>
-          <textarea id="convite" readonly placeholder="O código aparece aqui depois de clicares em «Criar convite»."></textarea>
-        </label>
-
-        <label class="campo">
-          <span>Resposta do ouvinte (cola aqui o código que ele devolver)</span>
-          <textarea id="resposta" placeholder="RF1-RESPOSTA-…"></textarea>
-        </label>
-
-        <div class="grupo">
-          <button class="botao principal" id="aceitar-resposta" type="button" disabled>Ligar este ouvinte</button>
-        </div>
-
-        <ul class="linhas" id="lista-ligacoes">
-          <li class="vazio">Ainda sem ouvintes ligados.</li>
-        </ul>
-        <div class="aviso" id="aviso-ligacoes" role="status" aria-live="polite"></div>
-      </article>
-    </section>
-
-    <!-- ============================================================ OUVINTE -->
-    <section id="painel-ouvinte" role="tabpanel" aria-labelledby="aba-ouvinte" hidden>
-      <article class="cartao">
-        <h2>1 · Colar o convite do estúdio</h2>
-        <label class="campo">
-          <span>Código do convite</span>
-          <textarea id="convite-recebido" placeholder="RF1-OFERTA-…"></textarea>
-        </label>
-        <div class="grupo">
-          <button class="botao principal" id="ligar" type="button">Ligar ao estúdio</button>
-        </div>
-        <div class="aviso" id="aviso-ouvinte" role="status" aria-live="polite"></div>
-      </article>
-
-      <article class="cartao">
-        <h2>2 · Devolver a resposta</h2>
-        <p class="nota">Envia este código de volta ao estúdio. Depois é só clicar em <strong>Ouvir</strong>.</p>
-        <label class="campo">
-          <span>Resposta (envia isto ao estúdio)</span>
-          <textarea id="resposta-gerada" readonly placeholder="Aparece aqui depois de ligares ao convite."></textarea>
-        </label>
-        <div class="grupo" style="margin-bottom:14px">
-          <button class="botao pequeno" id="copiar-resposta" type="button" disabled>Copiar resposta</button>
-        </div>
-
-        <div class="leitor">
           <div class="onda" aria-hidden="true">
             <span></span><span></span><span></span><span></span><span></span>
             <span></span><span></span><span></span><span></span><span></span>
           </div>
-          <div class="estado" id="estado-ouvinte">DESLIGADO</div>
-          <div class="detalhe" id="detalhe-ouvinte">Cola o convite do estúdio para começar.</div>
-          <div class="tempo" id="tempo-ouvinte">0:00</div>
-          <div class="grupo" style="justify-content:center">
-            <button class="botao ciano" id="botao-ouvir" type="button" hidden>Ouvir</button>
-          </div>
-          <div class="slider"><span aria-hidden="true">🔊</span><input id="volume" type="range" min="0" max="100" value="80" aria-label="Volume"><span id="volume-valor">80%</span></div>
+
+          <a class="botao principal bloco" href="recetor.html">Ouvir a emissão</a>
+          <p class="vivo-nota">Áudio em direto · ligação direta ao estúdio</p>
         </div>
-        <audio id="saida" autoplay playsinline></audio>
-      </article>
+      </aside>
     </section>
 
-    <article class="cartao">
-      <h2>Como funciona (sem servidor)</h2>
-      <div class="passos">
-        <div class="passo"><b>1</b><h3>Estúdio</h3><p>Prepara o áudio e cria um convite.</p></div>
-        <div class="passo"><b>2</b><h3>Ouvinte</h3><p>Cola o convite, liga e devolve a resposta.</p></div>
-        <div class="passo"><b>3</b><h3>Estúdio</h3><p>Cola a resposta e liga o ouvinte. O som segue direto (WebRTC).</p></div>
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-interior">
+        <div class="ticker-bloco">
+          <span>Rádio Filipe</span><span class="estrela">●</span>
+          <span>Emissão em direto</span><span class="estrela">●</span>
+          <span>Microfone ou playlist</span><span class="estrela">●</span>
+          <span>Áudio ponto a ponto</span><span class="estrela">●</span>
+          <span>Sem contas, sem instalações</span><span class="estrela">●</span>
+        </div>
+        <div class="ticker-bloco">
+          <span>Rádio Filipe</span><span class="estrela">●</span>
+          <span>Emissão em direto</span><span class="estrela">●</span>
+          <span>Microfone ou playlist</span><span class="estrela">●</span>
+          <span>Áudio ponto a ponto</span><span class="estrela">●</span>
+          <span>Sem contas, sem instalações</span><span class="estrela">●</span>
+        </div>
       </div>
-      <p class="nota" style="margin-top:12px">
-        Não há servidor: os códigos fazem o papel da sinalização. Depois de ligados, o áudio vai
-        directamente entre os dois browsers. Precisas de internet só para a rede (STUN) ou usa a
-        mesma Wi‑Fi.
+    </div>
+
+    <section class="seccao" id="programacao">
+      <div class="seccao-cabecalho">
+        <div>
+          <span class="etiqueta">Grelha do dia</span>
+          <h2>Programação</h2>
+        </div>
+        <a class="ver-mais" href="emissor.html">Entrar no estúdio →</a>
+      </div>
+      <p class="seccao-nota">
+        Grelha indicativa. O estúdio pode estar no ar a qualquer hora — o estado real está no topo da página.
       </p>
-    </article>
+
+      <div class="programacao">
+        <article class="programa" data-inicio="0" data-fim="420">
+          <span class="agora-selo">Agora</span>
+          <span class="hora">00:00 — 07:00</span>
+          <h3>Madrugada</h3>
+          <p>Música sem pressa para quem ainda está acordado.</p>
+        </article>
+
+        <article class="programa" data-inicio="420" data-fim="600">
+          <span class="agora-selo">Agora</span>
+          <span class="hora">07:00 — 10:00</span>
+          <h3>Manhãs da Filipe</h3>
+          <p>O dia começa com música, boa disposição e as novidades da casa.</p>
+        </article>
+
+        <article class="programa" data-inicio="600" data-fim="780">
+          <span class="agora-selo">Agora</span>
+          <span class="hora">10:00 — 13:00</span>
+          <h3>Playlist da Casa</h3>
+          <p>As escolhas do estúdio, sem pressa e sem repetições.</p>
+        </article>
+
+        <article class="programa" data-inicio="780" data-fim="960">
+          <span class="agora-selo">Agora</span>
+          <span class="hora">13:00 — 16:00</span>
+          <h3>Tarde Aberta</h3>
+          <p>Conversa solta e música escolhida a pedido de quem ouve.</p>
+        </article>
+
+        <article class="programa" data-inicio="960" data-fim="1140">
+          <span class="agora-selo">Agora</span>
+          <span class="hora">16:00 — 19:00</span>
+          <h3>Regresso a Casa</h3>
+          <p>A melhor companhia para o trânsito e para o fim do dia.</p>
+        </article>
+
+        <article class="programa" data-inicio="1140" data-fim="0">
+          <span class="agora-selo">Agora</span>
+          <span class="hora">19:00 — 00:00</span>
+          <h3>Sessão da Noite</h3>
+          <p>Luzes baixas, volume certo e conversa até tarde.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="seccao">
+      <div class="seccao-cabecalho">
+        <div>
+          <span class="etiqueta">Na estação</span>
+          <h2>Destaques</h2>
+        </div>
+      </div>
+
+      <div class="destaques">
+        <a class="destaque" href="emissor.html">
+          <div class="destaque-arte arte-1" aria-hidden="true"><span>No ar</span></div>
+          <div class="destaque-corpo">
+            <span class="etiqueta">Estúdio</span>
+            <h3>Entra no ar em segundos</h3>
+            <p>Microfone ou playlist de ficheiros locais. O browser pede a permissão e o som segue direto para os ouvintes.</p>
+            <span class="ver-mais">Abrir o estúdio →</span>
+          </div>
+        </a>
+
+        <a class="destaque" href="emissor.html">
+          <div class="destaque-arte arte-2" aria-hidden="true"><span>Playlist</span></div>
+          <div class="destaque-corpo">
+            <span class="etiqueta">Música</span>
+            <h3>A tua biblioteca no ar</h3>
+            <p>Escolhe os ficheiros do computador, ordena como quiseres e deixa a emissão correr sozinha.</p>
+            <span class="ver-mais">Ver como →</span>
+          </div>
+        </a>
+
+        <a class="destaque" href="recetor.html">
+          <div class="destaque-arte arte-3" aria-hidden="true"><span>Salas</span></div>
+          <div class="destaque-corpo">
+            <span class="etiqueta">Frequências</span>
+            <h3>Uma sala para cada ocasião</h3>
+            <p>Muda o nome da sala no estúdio e no recetor para abrires um canal à parte.</p>
+            <span class="ver-mais">Entrar numa sala →</span>
+          </div>
+        </a>
+
+        <a class="destaque" href="radio-sem-servidor.html">
+          <div class="destaque-arte arte-4" aria-hidden="true"><span>Offline</span></div>
+          <div class="destaque-corpo">
+            <span class="etiqueta">Sem servidor</span>
+            <h3>Só um ficheiro, zero Node</h3>
+            <p>Versão num único HTML, com emparelhamento por códigos copiados à mão.</p>
+            <span class="ver-mais">Abrir versão →</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="seccao" id="salas">
+      <div class="salas">
+        <div class="salas-texto">
+          <span class="etiqueta">Frequências</span>
+          <h2>Cada sala é um canal</h2>
+          <p>
+            A sala <code>radiofilipe</code> é a principal. Se quiseres um canal à parte, muda o
+            nome no estúdio e no recetor — o endereço leva <code>?sala=nome</code>.
+          </p>
+          <div class="grupo-botoes">
+            <a class="botao contorno" href="emissor.html">Criar sala</a>
+            <a class="botao contorno" href="recetor.html">Ouvir uma sala</a>
+          </div>
+        </div>
+
+        <div class="painel-escuro">
+          <h2>Salas ativas</h2>
+          <p class="nota">Atualiza sozinho a cada 5 segundos.</p>
+          <ul class="lista lista-salas" id="lista-salas">
+            <li class="vazio">A verificar…</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccao" id="como-funciona">
+      <div class="seccao-cabecalho">
+        <div>
+          <span class="etiqueta">Em três passos</span>
+          <h2>Como funciona</h2>
+        </div>
+      </div>
+
+      <div class="passos">
+        <div class="passo">
+          <b>1</b>
+          <h3>Prepara o estúdio</h3>
+          <p>Escolhe microfone ou uma playlist e clica em <strong>Entrar no ar</strong>. O browser pede autorização.</p>
+        </div>
+        <div class="passo">
+          <b>2</b>
+          <h3>Partilha a sala</h3>
+          <p>Envia o endereço do recetor, com o nome da sala, a quem quiser ouvir.</p>
+        </div>
+        <div class="passo">
+          <b>3</b>
+          <h3>Ouve em direto</h3>
+          <p>No recetor, entra na sala e clica em «Ouvir agora». O áudio segue por WebRTC.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccao">
+      <div class="seccao-cabecalho">
+        <div>
+          <span class="etiqueta">Quem está por trás</span>
+          <h2>A equipa</h2>
+        </div>
+      </div>
+
+      <article class="equipa">
+        <div class="avatar" aria-hidden="true">F</div>
+        <div>
+          <h3>Filipe</h3>
+          <span class="cargo">Locutor, técnico e ouvinte nº 1</span>
+          <p>Faz tudo: escolhe as músicas, abre o microfone e carrega no botão de entrar no ar.</p>
+        </div>
+      </article>
+    </section>
   </main>
 
   <footer class="rodape">
-    <span>Rádio Filipe · ficheiro único, abre por duplo-clique (<code>file://</code>).</span>
-    <span>Microfone requer um browser que permita <code>getUserMedia</code> em <code>file://</code> (Chrome/Edge).</span>
+    <div class="rodape-interior">
+      <div class="rodape-marca">
+        <a class="marca" href="radiofilipe.html">
+          <span class="marca-icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+              <path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 9v6"/>
+            </svg>
+          </span>
+          <span class="marca-texto">
+            <strong>Rádio Filipe</strong>
+            <small>A rádio que é tua</small>
+          </span>
+        </a>
+        <p>Emissão em direto, feita em casa, sem contas nem instalações. O áudio vai do estúdio direto para cada ouvinte.</p>
+        <span class="rodape-selo">● Ponto a ponto · WebRTC</span>
+      </div>
+
+      <div>
+        <h3>Estação</h3>
+        <ul>
+          <li><a href="radiofilipe.html">Início</a></li>
+          <li><a href="recetor.html">Ouvir em direto</a></li>
+          <li><a href="emissor.html">Estúdio</a></li>
+          <li><a href="radio-sem-servidor.html">Versão sem servidor</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Ajuda</h3>
+        <ul>
+          <li><a href="radiofilipe.html#programacao">Programação</a></li>
+          <li><a href="radiofilipe.html#como-funciona">Como funciona</a></li>
+          <li><a href="radiofilipe.html#salas">Salas e frequências</a></li>
+          <li><a href="emissor.html">Abrir o estúdio</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="rodape-base">
+      <span>© 2026 Rádio Filipe · HTML, CSS, JavaScript e Node, sem dependências.</span>
+      <span>Microfone só em <code>localhost</code> ou <code>https</code>.</span>
+    </div>
   </footer>
-</div>
 
-<audio id="audio-musica" preload="auto"></audio>
-
-<script>
-'use strict';
-
-(() => {
-  const $ = (id) => document.getElementById(id);
-  const ICES = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
-
-  // ------------------------------------------------------------ códigos
-
-  function codificar(obj) {
-    const bytes = new TextEncoder().encode(JSON.stringify(obj));
-    let binario = '';
-    for (const b of bytes) binario += String.fromCharCode(b);
-    return btoa(binario);
-  }
-
-  function descodificar(texto) {
-    const limpo = String(texto || '').trim().replace(/^RF1-(OFERTA|RESPOSTA)-/i, '').replace(/\s+/g, '');
-    if (!limpo) throw new Error('código vazio');
-    const binario = atob(limpo);
-    const bytes = Uint8Array.from(binario, (c) => c.charCodeAt(0));
-    const dados = JSON.parse(new TextDecoder().decode(bytes));
-    if (!dados || !dados.sdp) throw new Error('código inválido');
-    return dados;
-  }
-
-  async function copiar(texto, botao) {
-    if (!texto) return;
-    try {
-      await navigator.clipboard.writeText(texto);
-    } catch {
-      const area = document.createElement('textarea');
-      area.value = texto;
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.append(area);
-      area.select();
-      try { document.execCommand('copy'); } catch { /* sem cópia */ }
-      area.remove();
-    }
-    if (botao) {
-      const original = botao.textContent;
-      botao.textContent = 'Copiado';
-      setTimeout(() => { botao.textContent = original; }, 1200);
-    }
-  }
-
-  function aviso(id, texto, tipo) {
-    const caixa = $(id);
-    if (!caixa) return;
-    caixa.textContent = texto || '';
-    caixa.className = 'aviso' + (texto ? ' visivel' : '');
-    if (texto && tipo === 'info') caixa.classList.add('info');
-  }
-
-  function esperarICE(pc, limite = 4000) {
-    if (pc.iceGatheringState === 'complete') return Promise.resolve();
-    return new Promise((ok) => {
-      let temporizador = null;
-      const terminar = () => {
-        pc.removeEventListener('icegatheringstatechange', verificar);
-        if (temporizador) clearTimeout(temporizador);
-        ok();
-      };
-      const verificar = () => {
-        if (pc.iceGatheringState === 'complete') terminar();
-      };
-      temporizador = setTimeout(terminar, limite);
-      pc.addEventListener('icegatheringstatechange', verificar);
-    });
-  }
-
-  // ------------------------------------------------------------ abas
-
-  for (const [aba, painel] of [['aba-emissor', 'painel-emissor'], ['aba-ouvinte', 'painel-ouvinte']]) {
-    $(aba)?.addEventListener('click', () => {
-      const mostrarEmissor = aba === 'aba-emissor';
-      $('aba-emissor').setAttribute('aria-selected', String(mostrarEmissor));
-      $('aba-ouvinte').setAttribute('aria-selected', String(!mostrarEmissor));
-      $('painel-emissor').hidden = !mostrarEmissor;
-      $('painel-ouvinte').hidden = mostrarEmissor;
-      if (!mostrarEmissor) setTimeout(() => $('convite-recebido').focus(), 60);
-    });
-  }
-
-  // ============================================================== ESTÚDIO
-
-  const emissor = {
-    noAr: false,
-    fonte: null,
-    stream: null,
-    contexto: null,
-    entrada: null,
-    analisador: null,
-    animacao: null,
-    nivel: 0,
-    musica: $('audio-musica'),
-    ganho: null,
-    destino: null,
-    playlist: [],
-    indice: 0,
-    urlAtual: null,
-    pendente: null, // { pc, codigo }
-    ligacoes: [],
-    contador: 0,
-  };
-
-  const barras = [];
-  (function criarBarras() {
-    for (let i = 0; i < 20; i++) {
-      const barra = document.createElement('span');
-      $('vu').append(barra);
-      barras.push(barra);
-    }
-  })();
-
-  function pintarNivel() {
-    const ativas = Math.round(emissor.nivel * barras.length);
-    barras.forEach((barra, i) => barra.classList.toggle('ativa', i < ativas));
-  }
-
-  function animarMedidor() {
-    if (emissor.animacao || !emissor.analisador) return;
-    const amostras = new Uint8Array(emissor.analisador.fftSize);
-    const passo = () => {
-      if (!emissor.analisador) {
-        emissor.animacao = null;
-        emissor.nivel = 0;
-        pintarNivel();
-        return;
-      }
-      emissor.analisador.getByteTimeDomainData(amostras);
-      let soma = 0;
-      for (let i = 0; i < amostras.length; i++) {
-        const d = (amostras[i] - 128) / 128;
-        soma += d * d;
-      }
-      emissor.nivel = Math.min(1, Math.sqrt(soma / amostras.length) * 3.4);
-      pintarNivel();
-      emissor.animacao = requestAnimationFrame(passo);
-    };
-    emissor.animacao = requestAnimationFrame(passo);
-  }
-
-  function contexto() {
-    if (emissor.contexto) return emissor.contexto;
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    emissor.contexto = new Ctx();
-    return emissor.contexto;
-  }
-
-  function medir(origem) {
-    const ctx = contexto();
-    const analisador = ctx.createAnalyser();
-    analisador.fftSize = 256;
-    analisador.smoothingTimeConstant = 0.7;
-    if (origem instanceof MediaStream) ctx.createMediaStreamSource(origem).connect(analisador);
-    else origem.connect(analisador);
-    emissor.analisador = analisador;
-    animarMedidor();
-  }
-
-  function fonteEscolhida() {
-    const radio = document.querySelector('input[name="fonte"]:checked');
-    return radio ? radio.value : 'microfone';
-  }
-
-  async function preparar() {
-    aviso('aviso-emissor', '');
-    emissor.fonte = fonteEscolhida();
-    try {
-      if (emissor.fonte === 'microfone') {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error('este browser não dá acesso ao microfone em file:// — usa Chrome/Edge ou a versão com servidor');
-        }
-        emissor.stream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-          video: false,
-        });
-        medir(emissor.stream);
-      } else {
-        if (!emissor.playlist.length) throw new Error('escolhe primeiro os ficheiros de música');
-        if (!emissor.destino) {
-          const ctx = contexto();
-          emissor.ganho = ctx.createGain();
-          emissor.destino = ctx.createMediaStreamDestination();
-          emissor.entrada = ctx.createMediaElementSource(emissor.musica);
-          emissor.entrada.connect(emissor.ganho);
-          emissor.ganho.connect(ctx.destination);
-          emissor.ganho.connect(emissor.destino);
-        }
-        emissor.stream = emissor.destino.stream;
-        medir(emissor.entrada);
-        aplicarVolume();
-        await contexto().resume();
-        tocarFaixa(emissor.indice);
-      }
-
-      emissor.noAr = true;
-      $('estado-audio').textContent = 'PRONTO';
-      $('detalhe-audio').textContent = 'Áudio captado. Já podes criar um convite.';
-      $('preparar').disabled = true;
-      $('parar-audio').disabled = false;
-      $('criar-convite').disabled = false;
-      for (const radio of document.querySelectorAll('input[name="fonte"]')) radio.disabled = true;
-    } catch (erro) {
-      aviso('aviso-emissor', 'Sem acesso ao áudio: ' + (erro.message || erro.name));
-    }
-  }
-
-  function parar() {
-    if (emissor.stream && emissor.fonte === 'microfone') {
-      for (const faixa of emissor.stream.getTracks()) faixa.stop();
-    }
-    emissor.stream = null;
-    emissor.analisador = null;
-    emissor.noAr = false;
-    emissor.musica.pause();
-    if (emissor.pendente) {
-      emissor.pendente.pc.close();
-      emissor.pendente = null;
-    }
-    for (const ligacao of emissor.ligacoes) ligacao.pc.close();
-    emissor.ligacoes = [];
-    pintarLigacoes();
-    $('convite').value = '';
-    $('resposta').value = '';
-    $('copiar-convite').disabled = true;
-    $('aceitar-resposta').disabled = true;
-    $('criar-convite').disabled = true;
-    $('preparar').disabled = false;
-    $('parar-audio').disabled = true;
-    $('estado-audio').textContent = 'SEM ÁUDIO';
-    $('detalhe-audio').textContent = 'Nada está a ser captado.';
-    cancelAnimationFrame(emissor.animacao || 0);
-    emissor.animacao = null;
-    emissor.nivel = 0;
-    pintarNivel();
-    for (const radio of document.querySelectorAll('input[name="fonte"]')) radio.disabled = false;
-  }
-
-  function aplicarVolume() {
-    const valor = Number($('volume-musica').value) / 100;
-    if (emissor.ganho) emissor.ganho.gain.value = valor;
-  }
-
-  function renderPlaylist() {
-    const atual = $('faixa-atual');
-    if (atual) atual.textContent = emissor.playlist.length ? emissor.playlist[emissor.indice].name : '—';
-  }
-
-  function tocarFaixa(indice) {
-    if (!emissor.playlist.length) return;
-    emissor.indice = (indice + emissor.playlist.length) % emissor.playlist.length;
-    if (emissor.urlAtual) URL.revokeObjectURL(emissor.urlAtual);
-    emissor.urlAtual = URL.createObjectURL(emissor.playlist[emissor.indice]);
-    emissor.musica.src = emissor.urlAtual;
-    emissor.musica.play().catch(() => aviso('aviso-emissor', 'O browser bloqueou a música; clica outra vez em «Preparar áudio».'));
-    renderPlaylist();
-  }
-
-  function pintarLigacoes() {
-    const lista = $('lista-ligacoes');
-    lista.innerHTML = '';
-    if (!emissor.ligacoes.length) {
-      const vazio = document.createElement('li');
-      vazio.className = 'vazio';
-      vazio.textContent = 'Ainda sem ouvintes ligados.';
-      lista.append(vazio);
-      return;
-    }
-    for (const ligacao of emissor.ligacoes) {
-      const item = document.createElement('li');
-      const nome = document.createElement('span');
-      nome.textContent = ligacao.nome;
-      const estadoLigacao = document.createElement('span');
-      const ligado = ligacao.pc.connectionState === 'connected';
-      estadoLigacao.textContent = ligado ? 'ligado' : ligacao.pc.connectionState;
-      estadoLigacao.className = ligado ? 'ok' : 'espera';
-      item.append(nome, estadoLigacao);
-      lista.append(item);
-    }
-  }
-
-  async function criarConvite() {
-    if (!emissor.noAr || !emissor.stream) return;
-    aviso('aviso-emissor', '');
-    if (emissor.pendente) {
-      emissor.pendente.pc.close();
-      emissor.pendente = null;
-    }
-
-    const pc = new RTCPeerConnection({ iceServers: ICES });
-    for (const faixa of emissor.stream.getAudioTracks()) pc.addTrack(faixa, emissor.stream);
-
-    try {
-      const oferta = await pc.createOffer();
-      await pc.setLocalDescription(oferta);
-      $('criar-convite').disabled = true;
-      $('detalhe-audio').textContent = 'A juntar candidatos de rede…';
-      await esperarICE(pc);
-
-      const codigo = 'RF1-OFERTA-' + codificar({ sdp: pc.localDescription, criado: Date.now() });
-      emissor.pendente = { pc, codigo };
-      emissor.contador += 1;
-
-      $('convite').value = codigo;
-      $('copiar-convite').disabled = false;
-      $('aceitar-resposta').disabled = false;
-      $('criar-convite').disabled = false;
-      $('resposta').value = '';
-      $('detalhe-audio').textContent = 'Convite pronto: envia-o ao ouvinte e cola a resposta dele.';
-      aviso('aviso-emissor', 'Convite gerado (' + Math.round(codigo.length / 1024) + ' KB).', 'info');
-    } catch (erro) {
-      pc.close();
-      aviso('aviso-emissor', 'Não foi possível criar o convite: ' + (erro.message || erro.name));
-      $('criar-convite').disabled = false;
-    }
-  }
-
-  async function ligarOuvinte() {
-    if (!emissor.pendente) {
-      return aviso('aviso-ligacoes', 'Cria primeiro um convite.', 'info');
-    }
-    let dados;
-    try {
-      dados = descodificar($('resposta').value);
-    } catch {
-      return aviso('aviso-ligacoes', 'O código de resposta não parece válido. Confirma que colaste tudo.');
-    }
-    if (dados.sdp.type !== 'answer') {
-      return aviso('aviso-ligacoes', 'Esse código não é uma resposta de ouvinte.');
-    }
-
-    const { pc } = emissor.pendente;
-    try {
-      await pc.setRemoteDescription(dados.sdp);
-    } catch (erro) {
-      return aviso('aviso-ligacoes', 'Resposta recusada: ' + (erro.message || erro.name));
-    }
-
-    const ligacao = { pc, nome: 'Ouvinte ' + emissor.contador };
-    emissor.ligacoes.push(ligacao);
-    emissor.pendente = null;
-
-    pc.onconnectionstatechange = () => {
-      pintarLigacoes();
-      if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
-        emissor.ligacoes = emissor.ligacoes.filter((l) => l !== ligacao);
-        pintarLigacoes();
-      }
-    };
-
-    $('aceitar-resposta').disabled = true;
-    $('copiar-convite').disabled = true;
-    $('estado-audio').textContent = 'NO AR';
-    aviso('aviso-ligacoes', 'Ouvinte ligado. Cria novo convite para outro.', 'info');
-    pintarLigacoes();
-    setTimeout(pintarLigacoes, 1500);
-  }
-
-  // ============================================================== OUVINTE
-
-  const ouvinte = {
-    pc: null,
-    inicio: 0,
-    relogio: null,
-    aTocar: false,
-  };
-
-  const audio = $('saida');
-
-  function estadoOuvinte(principal, detalhe, aTocar) {
-    $('estado-ouvinte').textContent = principal;
-    $('detalhe-ouvinte').textContent = detalhe || '';
-    document.body.classList.toggle('a-tocar', Boolean(aTocar));
-  }
-
-  function pintarTempo() {
-    const segundos = ouvinte.aTocar ? Math.floor((Date.now() - ouvinte.inicio) / 1000) : 0;
-    const dois = (n) => String(n).padStart(2, '0');
-    $('tempo-ouvinte').textContent = Math.floor(segundos / 60) + ':' + dois(segundos % 60);
-  }
-
-  async function tocar() {
-    if (!audio.srcObject) return;
-    try {
-      await audio.play();
-      ouvinte.aTocar = true;
-      $('botao-ouvir').hidden = true;
-      estadoOuvinte('NO AR', 'A receber o áudio do estúdio', true);
-      if (!ouvinte.relogio) ouvinte.relogio = setInterval(pintarTempo, 1000);
-    } catch {
-      ouvinte.aTocar = false;
-      $('botao-ouvir').hidden = false;
-      estadoOuvinte('PRONTO', 'Clica em «Ouvir» para começar.', false);
-    }
-  }
-
-  async function ligarAoEstudio() {
-    aviso('aviso-ouvinte', '');
-    let dados;
-    try {
-      dados = descodificar($('convite-recebido').value);
-    } catch {
-      return aviso('aviso-ouvinte', 'O convite não parece válido. Confirma que colaste o código completo.');
-    }
-    if (dados.sdp.type !== 'offer') {
-      return aviso('aviso-ouvinte', 'Esse código não é um convite de estúdio.');
-    }
-
-    if (ouvinte.pc) {
-      ouvinte.pc.close();
-      ouvinte.pc = null;
-    }
-
-    const pc = new RTCPeerConnection({ iceServers: ICES });
-    ouvinte.pc = pc;
-    const fluxo = new MediaStream();
-
-    pc.ontrack = (evento) => {
-      fluxo.addTrack(evento.track);
-      audio.srcObject = fluxo;
-      ouvinte.inicio = Date.now();
-      tocar();
-    };
-
-    $('estado-ouvinte').textContent = 'A LIGAR…';
-    $('detalhe-ouvinte').textContent = 'A preparar a resposta…';
-
-    try {
-      await pc.setRemoteDescription(dados.sdp);
-      const resposta = await pc.createAnswer();
-      await pc.setLocalDescription(resposta);
-      await esperarICE(pc);
-
-      const codigo = 'RF1-RESPOSTA-' + codificar({ sdp: pc.localDescription });
-      $('resposta-gerada').value = codigo;
-      $('copiar-resposta').disabled = false;
-      $('ligar').textContent = 'Ligar de novo';
-      $('detalhe-ouvinte').textContent = 'Devolve a resposta ao estúdio para o som começar.';
-      aviso('aviso-ouvinte', 'Resposta gerada (' + Math.round(codigo.length / 1024) + ' KB). Envia-a ao estúdio.', 'info');
-      $('botao-ouvir').hidden = false;
-      estadoOuvinte('A ESPERAR', 'O estúdio ainda tem de colar a tua resposta.', false);
-
-      pc.onconnectionstatechange = () => {
-        if (pc.connectionState === 'connected' && !ouvinte.aTocar) {
-          estadoOuvinte('PRONTO', 'Ligado. Clica em «Ouvir» se ainda não ouvires.', false);
-        }
-        if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
-          estadoOuvinte('LIGAÇÃO PERDIDA', 'Pede um convite novo ao estúdio.', false);
-        }
-      };
-    } catch (erro) {
-      aviso('aviso-ouvinte', 'Falhou a ligação: ' + (erro.message || erro.name));
-      estadoOuvinte('ERRO', 'Não foi possível responder ao convite.', false);
-    }
-  }
-
-  // ============================================================== eventos
-
-  $('preparar').addEventListener('click', preparar);
-  $('parar-audio').addEventListener('click', parar);
-  $('criar-convite').addEventListener('click', criarConvite);
-  $('aceitar-resposta').addEventListener('click', ligarOuvinte);
-  $('copiar-convite').addEventListener('click', () => copiar($('convite').value, $('copiar-convite')));
-
-  $('ligar').addEventListener('click', ligarAoEstudio);
-  $('copiar-resposta').addEventListener('click', () => copiar($('resposta-gerada').value, $('copiar-resposta')));
-  $('botao-ouvir').addEventListener('click', tocar);
-
-  $('volume').addEventListener('input', (evento) => {
-    audio.volume = Number(evento.target.value) / 100;
-    $('volume-valor').textContent = evento.target.value + '%';
-  });
-  $('volume-musica').addEventListener('input', aplicarVolume);
-
-  for (const radio of document.querySelectorAll('input[name="fonte"]')) {
-    radio.addEventListener('change', () => {
-      $('painel-ficheiros').hidden = fonteEscolhida() !== 'ficheiros';
-    });
-  }
-
-  $('ficheiros').addEventListener('change', (evento) => {
-    const escolhidos = [...evento.target.files].filter(
-      (f) => f.type.startsWith('audio/') || /\.(mp3|ogg|wav|m4a|aac|flac|opus)$/i.test(f.name)
-    );
-    if (!escolhidos.length) return aviso('aviso-emissor', 'Nenhum ficheiro de áudio válido.');
-    emissor.playlist = escolhidos;
-    emissor.indice = 0;
-    renderPlaylist();
-    if (emissor.noAr && emissor.destino) tocarFaixa(0);
-  });
-
-  $('anterior').addEventListener('click', () => { if (emissor.destino) tocarFaixa(emissor.indice - 1); });
-  $('seguinte').addEventListener('click', () => { if (emissor.destino) tocarFaixa(emissor.indice + 1); });
-  $('audio-musica').addEventListener('ended', () => { if (emissor.destino && emissor.playlist.length) tocarFaixa(emissor.indice + 1); });
-
-  window.addEventListener('beforeunload', () => {
-    if (emissor.noAr) parar();
-    if (ouvinte.pc) ouvinte.pc.close();
-  });
-
-  audio.volume = Number($('volume').value) / 100;
-  emissoresIniciais();
-
-  function emissoresIniciais() {
-    renderPlaylist();
-    pintarLigacoes();
-    pintarNivel();
-    pintarTempo();
-  }
-})();
-</script>
-
+  <div class="barra-emissao">
+    <div class="barra-emissao-interior">
+      <a class="barra-ligacao" href="recetor.html">
+        <span class="barra-play" aria-hidden="true">
+          <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1l9 5-9 5z"/></svg>
+        </span>
+        <span class="barra-texto">
+          <strong>Rádio Filipe</strong>
+          <small id="barra-estado">A verificar o estado da emissão…</small>
+        </span>
+      </a>
+      <a class="botao principal pequeno" href="recetor.html">Ouvir em direto</a>
+    </div>
+  </div>
 </body>
 </html>

@@ -397,6 +397,20 @@ setInterval(() => {
   }
 }, 25000).unref();
 
+servidor.on('error', (erro) => {
+  if (erro.code === 'EADDRINUSE') {
+    console.error(`Porta ${PORTA} já está ocupada — parece haver outra Rádio Filipe a correr.`);
+    console.error(`  Usa a que está viva:      http://localhost:${PORTA}/`);
+    console.error('  Ou arranca noutra porta:  $env:PORT=4100; node servidor.js');
+  } else if (erro.code === 'EACCES') {
+    console.error(`Sem permissão para abrir a porta ${PORTA}.`);
+    console.error('  Escolhe outra:            $env:PORT=4100; node servidor.js');
+  } else {
+    console.error('Não foi possível arrancar o servidor: ' + erro.message);
+  }
+  process.exit(1);
+});
+
 servidor.listen(PORTA, () => {
   console.log('Rádio Filipe');
   console.log(`  Estação  http://localhost:${PORTA}/`);

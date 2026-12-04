@@ -5,15 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Recetor — Rádio Filipe</title>
   <meta name="description" content="Ouve a Rádio Filipe em direto no browser.">
+  <meta name="theme-color" content="#e20a17">
   <link rel="stylesheet" href="css/radio.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23ff2d75'/%3E%3Cg stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 10v4M10 6v12M14 8v8M18 11v2'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23e20a17'/%3E%3Cg stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 10v4M10 6v12M14 8v8M18 11v2'/%3E%3C/g%3E%3C/svg%3E">
   <script src="js/comum.js" defer></script>
   <script src="js/recetor.js" defer></script>
 </head>
 <body>
-  <div class="pagina">
-    <header class="topo">
-      <a class="marca" href="radiofilipe.html">
+  <div class="barra-topo">
+    <div class="barra-topo-interior">
+      <span class="barra-topo-nota"><span class="ponto-vivo" aria-hidden="true"></span> Rádio Filipe · recetor</span>
+      <span class="barra-topo-links">
+        <a href="emissor.html">Abrir o estúdio</a>
+        <a href="radiofilipe.html#como-funciona">Como funciona</a>
+      </span>
+    </div>
+  </div>
+
+  <header class="cabecalho">
+    <div class="cabecalho-interior">
+      <a class="marca" href="radiofilipe.html" aria-label="Rádio Filipe — início">
         <span class="marca-icone" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
             <path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 9v6"/>
@@ -21,16 +32,34 @@
         </span>
         <span class="marca-texto">
           <strong>Rádio Filipe</strong>
-          <small>recetor · ouvinte</small>
+          <small>A rádio que é tua</small>
         </span>
       </a>
-      <nav class="navegacao">
-        <a class="botao pequeno" href="radiofilipe.html">Início</a>
-        <a class="botao pequeno" href="emissor.html">Estúdio</a>
-      </nav>
-    </header>
 
-    <main class="grade">
+      <nav class="navegacao" aria-label="Navegação principal">
+        <a href="radiofilipe.html">Início</a>
+        <a href="recetor.html" aria-current="page">Ouvir</a>
+        <a href="emissor.html">Estúdio</a>
+        <a href="ponte.html">Ponte</a>
+        <a href="radiofilipe.html#programacao">Programação</a>
+        <a href="radiofilipe.html#como-funciona">Como funciona</a>
+      </nav>
+
+      <a class="botao principal botao-ouvir" href="recetor.html">
+        <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>
+        Ouvir em direto
+      </a>
+    </div>
+  </header>
+
+  <main class="pagina">
+    <div class="faixa-pagina">
+      <p class="migalhas"><a href="radiofilipe.html">Início</a> / Ouvir</p>
+      <h1>Ouvir em direto</h1>
+      <p>Entra na sala da Rádio Filipe e ouve a emissão no browser, sem instalar nada.</p>
+    </div>
+
+    <div class="grade">
       <div class="coluna">
         <section class="cartao">
           <h2>Entrar na sala</h2>
@@ -87,12 +116,53 @@
           <audio id="saida" autoplay playsinline></audio>
         </section>
       </div>
-    </main>
+    </div>
+  </main>
 
-    <footer class="rodape">
-      <span>Recetor · áudio em direto por WebRTC (Opus), ligação direta ao emissor.</span>
+  <footer class="rodape">
+    <div class="rodape-interior">
+      <div class="rodape-marca">
+        <a class="marca" href="radiofilipe.html">
+          <span class="marca-icone" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+              <path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 9v6"/>
+            </svg>
+          </span>
+          <span class="marca-texto">
+            <strong>Rádio Filipe</strong>
+            <small>A rádio que é tua</small>
+          </span>
+        </a>
+        <p>Áudio em direto por WebRTC (Opus), numa ligação direta ao estúdio. O servidor nunca transporta som.</p>
+        <span class="rodape-selo">● Ponto a ponto · WebRTC</span>
+      </div>
+
+      <div>
+        <h3>Estação</h3>
+        <ul>
+          <li><a href="radiofilipe.html">Início</a></li>
+          <li><a href="recetor.html">Ouvir em direto</a></li>
+          <li><a href="emissor.html">Estúdio</a></li>
+          <li><a href="ponte.html">Ponte</a></li>
+          <li><a href="radio-sem-servidor.html">Versão sem servidor</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Ajuda</h3>
+        <ul>
+          <li><a href="radiofilipe.html#programacao">Programação</a></li>
+          <li><a href="radiofilipe.html#como-funciona">Como funciona</a></li>
+          <li><a href="radiofilipe.html#salas">Salas e frequências</a></li>
+          <li><a href="emissor.html">Abrir o estúdio</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="rodape-base">
+      <span>© 2026 Rádio Filipe · HTML, CSS, JavaScript e Node, sem dependências.</span>
       <span>Se ficares em “SEM EMISSOR”, abre o <a href="emissor.html">estúdio</a>.</span>
-    </footer>
-  </div>
+    </div>
+  </footer>
 </body>
 </html>
